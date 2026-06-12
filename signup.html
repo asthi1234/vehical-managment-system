@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up — AutoCenter</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="auth-page">
+
+  <!-- LEFT PANEL -->
+  <div class="auth-left">
+    <div class="auth-brand">
+      <div class="auth-brand-icon"><i class="fas fa-car"></i></div>
+      <div class="auth-brand-name">
+        AutoCenter
+        <span>Vehicle Management System</span>
+      </div>
+    </div>
+    <div class="auth-tagline">
+      Get started<br>in <span>seconds</span>
+    </div>
+    <p class="auth-desc">
+      Create your account and start managing your automotive business with a powerful, easy-to-use dashboard.
+    </p>
+    <div class="auth-features">
+      <div class="auth-feature">
+        <i class="fas fa-shield-alt"></i> Secure login with hashed passwords
+      </div>
+      <div class="auth-feature">
+        <i class="fas fa-bolt"></i> Instant access after sign-up
+      </div>
+      <div class="auth-feature">
+        <i class="fas fa-database"></i> All data stored locally &amp; safely
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="auth-right">
+    <div class="auth-form-header">
+      <h2>Create account</h2>
+      <p>Fill in the details below to get started</p>
+    </div>
+
+    <div id="flash" class="auth-flash error" style="display:none">
+      <i class="fas fa-exclamation-circle"></i>
+      <span id="flash-msg"></span>
+    </div>
+
+    <form class="auth-form" id="signupForm" novalidate>
+      <div class="form-group">
+        <label for="name">Full name</label>
+        <div class="input-wrap">
+          <i class="fas fa-user"></i>
+          <input type="text" id="name" placeholder="John Doe" required autocomplete="name">
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="email">Email address</label>
+        <div class="input-wrap">
+          <i class="fas fa-envelope"></i>
+          <input type="email" id="email" placeholder="you@example.com" required autocomplete="email">
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="password">Password <small style="color:var(--text-muted);font-weight:400">(min 6 chars)</small></label>
+        <div class="input-wrap">
+          <i class="fas fa-lock"></i>
+          <input type="password" id="password" placeholder="••••••••" required autocomplete="new-password">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Role</label>
+        <div class="role-select-grid">
+          <div class="role-option">
+            <input type="radio" name="role" id="role-admin" value="admin" checked>
+            <label for="role-admin"><i class="fas fa-user-shield"></i> Admin</label>
+          </div>
+          <div class="role-option">
+            <input type="radio" name="role" id="role-staff" value="staff">
+            <label for="role-staff"><i class="fas fa-user-tie"></i> Staff</label>
+          </div>
+        </div>
+      </div>
+      <button type="submit" class="btn-full" id="submitBtn">
+        <span id="btnText">Create Account</span>
+        <span id="btnSpinner" style="display:none"><i class="fas fa-spinner fa-spin"></i></span>
+      </button>
+    </form>
+
+    <div class="auth-switch">
+      Already have an account? <a href="signin.html">Sign in</a>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  document.getElementById('signupForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const name     = document.getElementById('name').value.trim();
+    const email    = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const role     = document.querySelector('input[name="role"]:checked').value;
+    const flash    = document.getElementById('flash');
+    const flashMsg = document.getElementById('flash-msg');
+    const btnText  = document.getElementById('btnText');
+    const spinner  = document.getElementById('btnSpinner');
+
+    flash.style.display = 'none';
+
+    if (password.length < 6) {
+      flashMsg.textContent = 'Password must be at least 6 characters.';
+      flash.style.display  = 'flex';
+      return;
+    }
+
+    btnText.style.display = 'none';
+    spinner.style.display = 'inline';
+
+    try {
+      const res  = await fetch('/api/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password, role })
+      });
+      const data = await res.json();
+
+      if (data.ok) {
+        window.location.href = data.redirect;
+      } else {
+        flashMsg.textContent = data.msg;
+        flash.style.display  = 'flex';
+      }
+    } catch {
+      flashMsg.textContent = 'Network error. Please try again.';
+      flash.style.display  = 'flex';
+    } finally {
+      btnText.style.display = 'inline';
+      spinner.style.display = 'none';
+    }
+  });
+</script>
+</body>
+</html>

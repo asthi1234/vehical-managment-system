@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — AutoCenter</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="auth-page">
+
+  <!-- LEFT PANEL -->
+  <div class="auth-left">
+    <div class="auth-brand">
+      <div class="auth-brand-icon"><i class="fas fa-car"></i></div>
+      <div class="auth-brand-name">
+        AutoCenter
+        <span>Vehicle Management System</span>
+      </div>
+    </div>
+    <div class="auth-tagline">
+      Manage your fleet<br>with <span>confidence</span>
+    </div>
+    <p class="auth-desc">
+      A complete solution for tracking customers, vehicles, transactions, payments, dealers and staff — all in one place.
+    </p>
+    <div class="auth-features">
+      <div class="auth-feature">
+        <i class="fas fa-users"></i> Customer &amp; dealer management
+      </div>
+      <div class="auth-feature">
+        <i class="fas fa-car"></i> Full vehicle registry
+      </div>
+      <div class="auth-feature">
+        <i class="fas fa-credit-card"></i> Payment &amp; transaction tracking
+      </div>
+      <div class="auth-feature">
+        <i class="fas fa-chart-line"></i> Real-time analytics dashboard
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="auth-right">
+    <div class="auth-form-header">
+      <h2>Welcome back</h2>
+      <p>Sign in to your account to continue</p>
+    </div>
+
+    <div id="flash" class="auth-flash error" style="display:none">
+      <i class="fas fa-exclamation-circle"></i>
+      <span id="flash-msg"></span>
+    </div>
+
+    <form class="auth-form" id="signinForm" novalidate>
+      <div class="form-group">
+        <label for="email">Email address</label>
+        <div class="input-wrap">
+          <i class="fas fa-envelope"></i>
+          <input type="email" id="email" placeholder="you@example.com" required autocomplete="email">
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="input-wrap">
+          <i class="fas fa-lock"></i>
+          <input type="password" id="password" placeholder="••••••••" required autocomplete="current-password">
+        </div>
+      </div>
+      <button type="submit" class="btn-full" id="submitBtn">
+        <span id="btnText">Sign In</span>
+        <span id="btnSpinner" style="display:none"><i class="fas fa-spinner fa-spin"></i></span>
+      </button>
+    </form>
+
+    <div class="auth-switch">
+      Don't have an account? <a href="signup.html">Create one</a>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  document.getElementById('signinForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const email    = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const flash    = document.getElementById('flash');
+    const flashMsg = document.getElementById('flash-msg');
+    const btnText  = document.getElementById('btnText');
+    const spinner  = document.getElementById('btnSpinner');
+
+    flash.style.display = 'none';
+    btnText.style.display = 'none';
+    spinner.style.display = 'inline';
+
+    try {
+      const res  = await fetch('/api/signin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+
+      if (data.ok) {
+        window.location.href = data.redirect;
+      } else {
+        flashMsg.textContent = data.msg;
+        flash.style.display  = 'flex';
+      }
+    } catch {
+      flashMsg.textContent = 'Network error. Please try again.';
+      flash.style.display  = 'flex';
+    } finally {
+      btnText.style.display  = 'inline';
+      spinner.style.display  = 'none';
+    }
+  });
+</script>
+</body>
+</html>

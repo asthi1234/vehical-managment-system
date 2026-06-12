@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — AutoCenter</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="app-container">
+
+  <aside class="sidebar" id="sidebar"></aside>
+
+  <main class="main-content">
+    <div class="topbar">
+      <div>
+        <h1>Dashboard</h1>
+        <p style="color:var(--text-muted);font-size:13px;margin-top:2px">Welcome back, <strong class="js-user-name">Admin</strong></p>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-avatar js-user-initial">A</div>
+      </div>
+    </div>
+
+    <!-- STAT CARDS -->
+    <div class="stats-grid" id="statsGrid">
+      <div class="stat-card">
+        <div class="stat-icon blue"><i class="fas fa-users"></i></div>
+        <div class="stat-info"><div class="stat-label">Customers</div><div class="stat-value" id="s-customers">—</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon sky"><i class="fas fa-car"></i></div>
+        <div class="stat-info"><div class="stat-label">Vehicles</div><div class="stat-value" id="s-vehicles">—</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green"><i class="fas fa-exchange-alt"></i></div>
+        <div class="stat-info"><div class="stat-label">Transactions</div><div class="stat-value" id="s-transactions">—</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon orange"><i class="fas fa-rupee-sign"></i></div>
+        <div class="stat-info"><div class="stat-label">Total Revenue</div><div class="stat-value" id="s-revenue">—</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon purple"><i class="fas fa-handshake"></i></div>
+        <div class="stat-info"><div class="stat-label">Dealers</div><div class="stat-value" id="s-dealers">—</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon red"><i class="fas fa-user-tie"></i></div>
+        <div class="stat-info"><div class="stat-label">Staff</div><div class="stat-value" id="s-staff">—</div></div>
+      </div>
+    </div>
+
+    <!-- QUICK ACTIONS -->
+    <div class="card" style="margin-bottom:24px">
+      <div class="card-header"><span class="card-title">Quick Actions</span></div>
+      <div class="quick-actions" style="margin-bottom:0">
+        <a href="/customer.html" class="btn btn-primary"><i class="fas fa-user-plus"></i> Add Customer</a>
+        <a href="/vehical.html"  class="btn btn-success"><i class="fas fa-car"></i> Add Vehicle</a>
+        <a href="/trans.html"    class="btn btn-warning"><i class="fas fa-exchange-alt"></i> New Transaction</a>
+        <a href="/payment.html"  class="btn btn-outline"><i class="fas fa-credit-card"></i> Record Payment</a>
+        <a href="/dealer.html"   class="btn btn-outline"><i class="fas fa-handshake"></i> Add Dealer</a>
+        <a href="/staff.html"    class="btn btn-outline"><i class="fas fa-user-tie"></i> Add Staff</a>
+      </div>
+    </div>
+
+    <!-- CHARTS -->
+    <div class="graphs-grid">
+      <div class="graph-card">
+        <h3><i class="fas fa-chart-bar" style="color:var(--primary);margin-right:8px"></i>Customer Growth</h3>
+        <canvas id="chartCustomers" height="180"></canvas>
+      </div>
+      <div class="graph-card">
+        <h3><i class="fas fa-chart-pie" style="color:var(--success);margin-right:8px"></i>Vehicle Types</h3>
+        <canvas id="chartVehicles" height="180"></canvas>
+      </div>
+      <div class="graph-card">
+        <h3><i class="fas fa-chart-line" style="color:var(--warning);margin-right:8px"></i>Revenue Trend</h3>
+        <canvas id="chartRevenue" height="180"></canvas>
+      </div>
+    </div>
+
+    <!-- NOTIFICATIONS -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">Recent Notifications</span></div>
+      <div class="alert alert-info"><i class="fas fa-info-circle"></i> System is running normally. All tables are healthy.</div>
+      <div class="alert alert-success"><i class="fas fa-check-circle"></i> Database connected and ready.</div>
+      <div class="alert alert-warning"><i class="fas fa-exclamation-triangle"></i> Remember to back up your database regularly.</div>
+    </div>
+  </main>
+</div>
+
+<div id="toast-container"></div>
+<script src="shared.js"></script>
+<script>
+  (async () => {
+    await requireAuth();
+    injectSidebar('Dashboard');
+    // re-apply user name after sidebar inject
+    const me = await fetch('/api/me').then(r=>r.json());
+    document.querySelectorAll('.js-user-name').forEach(el => el.textContent = me.name);
+    document.querySelectorAll('.js-user-initial').forEach(el => el.textContent = me.name.charAt(0).toUpperCase());
+
+    // Load stats
+    const stats = await fetch('/api/stats').then(r=>r.json());
+    document.getElementById('s-customers').textContent    = stats.customers;
+    document.getElementById('s-vehicles').textContent     = stats.vehicles;
+    document.getElementById('s-transactions').textContent = stats.transactions;
+    document.getElementById('s-revenue').textContent      = '₹' + Number(stats.revenue).toLocaleString('en-IN');
+    document.getElementById('s-dealers').textContent      = stats.dealers;
+    document.getElementById('s-staff').textContent        = stats.staff;
+
+    // Charts
+    new Chart(document.getElementById('chartCustomers'), {
+      type: 'bar',
+      data: {
+        labels: ['Jan','Feb','Mar','Apr','May','Jun'],
+        datasets: [{ label: 'Customers', data: [12,19,8,25,22,30],
+          backgroundColor: '#2563eb', borderRadius: 6 }]
+      },
+      options: { responsive:true, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true}} }
+    });
+
+    new Chart(document.getElementById('chartVehicles'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Sedan','SUV','Truck','Hatchback'],
+        datasets: [{ data: [35,30,20,15],
+          backgroundColor: ['#2563eb','#22c55e','#f59e0b','#0ea5e9'],
+          borderWidth: 0 }]
+      },
+      options: { responsive:true, plugins:{legend:{position:'bottom'}} }
+    });
+
+    new Chart(document.getElementById('chartRevenue'), {
+      type: 'line',
+      data: {
+        labels: ['Jan','Feb','Mar','Apr','May','Jun'],
+        datasets: [{ label: 'Revenue (₹)', data: [20000,25000,23000,30000,28000,35000],
+          borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,.1)',
+          fill: true, tension: 0.4, pointRadius: 4 }]
+      },
+      options: { responsive:true, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true}} }
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dealers — AutoCenter</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="app-container">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="main-content">
+    <div class="topbar">
+      <div><h1>Dealers</h1><p style="color:var(--text-muted);font-size:13px;margin-top:2px">Manage dealer network</p></div>
+      <div class="topbar-right"><div class="topbar-avatar js-user-initial">A</div></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tab-list"><i class="fas fa-list"></i> Dealer List</button>
+      <button class="tab-btn" data-tab="tab-add"><i class="fas fa-plus"></i> Add Dealer</button>
+    </div>
+
+    <div class="tab-pane active" id="tab-list">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">All Dealers</span>
+          <button class="btn btn-primary btn-sm" onclick="document.querySelector('[data-tab=tab-add]').click()">
+            <i class="fas fa-plus"></i> Add New
+          </button>
+        </div>
+        <div class="search-wrap">
+          <i class="fas fa-search"></i>
+          <input type="text" id="searchInput" placeholder="Search by name, contact or email…">
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>#</th><th>Name</th><th>Contact</th><th>Email</th><th>Actions</th></tr></thead>
+            <tbody id="dealerTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-pane" id="tab-add">
+      <div class="card" style="max-width:600px">
+        <div class="card-header"><span class="card-title">Add New Dealer</span></div>
+        <form id="dealerForm" novalidate>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Dealer Name</label>
+              <input type="text" name="name" placeholder="ABC Motors" required>
+            </div>
+            <div class="form-group">
+              <label>Contact Number</label>
+              <input type="tel" name="contact" placeholder="9876543210" required>
+            </div>
+            <div class="form-group" style="grid-column:1/-1">
+              <label>Email Address</label>
+              <input type="email" name="email" placeholder="dealer@example.com" required>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Dealer</button>
+            <button type="reset"  class="btn btn-outline">Clear</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+</div>
+<div id="toast-container"></div>
+<script src="shared.js"></script>
+<script>
+  function renderRow(d) {
+    return `<tr>
+      <td><span class="badge badge-green">${d.dealer_id}</span></td>
+      <td><strong>${d.name}</strong></td>
+      <td>${d.contact}</td>
+      <td>${d.email}</td>
+      <td>
+        <button class="btn btn-danger btn-sm" onclick="deleteRecord('/api/dealers/${d.dealer_id}', load)">
+          <i class="fas fa-trash"></i>
+        </button>
+      </td>
+    </tr>`;
+  }
+
+  function load() { loadTable('/api/dealers', 'dealerTbody', renderRow); }
+
+  (async () => {
+    await requireAuth();
+    injectSidebar('Dealers');
+    initTabs();
+    initSearch('searchInput', 'dealerTbody');
+    load();
+
+    document.getElementById('dealerForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const body = { name: this.name.value, contact: this.contact.value, email: this.email.value };
+      const res  = await fetch('/api/dealers', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+      const data = await res.json();
+      if (data.ok) { toast('Dealer added!', 'success'); this.reset(); load(); document.querySelector('[data-tab=tab-list]').click(); }
+      else toast(data.msg || 'Error', 'error');
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Staff — AutoCenter</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="app-container">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="main-content">
+    <div class="topbar">
+      <div><h1>Staff</h1><p style="color:var(--text-muted);font-size:13px;margin-top:2px">Manage staff members</p></div>
+      <div class="topbar-right"><div class="topbar-avatar js-user-initial">A</div></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tab-list"><i class="fas fa-list"></i> Staff List</button>
+      <button class="tab-btn" data-tab="tab-add"><i class="fas fa-plus"></i> Add Staff</button>
+    </div>
+
+    <div class="tab-pane active" id="tab-list">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">All Staff</span>
+          <button class="btn btn-primary btn-sm" onclick="document.querySelector('[data-tab=tab-add]').click()">
+            <i class="fas fa-plus"></i> Add New
+          </button>
+        </div>
+        <div class="search-wrap">
+          <i class="fas fa-search"></i>
+          <input type="text" id="searchInput" placeholder="Search by name, role or email…">
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>#</th><th>Name</th><th>Role</th><th>Email</th><th>Actions</th></tr></thead>
+            <tbody id="staffTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-pane" id="tab-add">
+      <div class="card" style="max-width:600px">
+        <div class="card-header"><span class="card-title">Add New Staff Member</span></div>
+        <form id="staffForm" novalidate>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Full Name</label>
+              <input type="text" name="staff_name" placeholder="Jane Smith" required>
+            </div>
+            <div class="form-group">
+              <label>Role</label>
+              <select name="role" required>
+                <option value="">Select role…</option>
+                <option>Mechanic</option>
+                <option>Receptionist</option>
+                <option>Manager</option>
+                <option>Technician</option>
+                <option>Sales</option>
+                <option>Accountant</option>
+              </select>
+            </div>
+            <div class="form-group" style="grid-column:1/-1">
+              <label>Email Address</label>
+              <input type="email" name="email" placeholder="staff@autocenter.com" required>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Staff</button>
+            <button type="reset"  class="btn btn-outline">Clear</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+</div>
+<div id="toast-container"></div>
+<script src="shared.js"></script>
+<script>
+  const roleColors = { Mechanic:'badge-blue', Receptionist:'badge-green', Manager:'badge-orange', Technician:'badge-sky', Sales:'badge-purple', Accountant:'badge-red' };
+
+  function renderRow(s) {
+    const badge = roleColors[s.role] || 'badge-blue';
+    return `<tr>
+      <td><span class="badge badge-blue">${s.staff_id}</span></td>
+      <td><strong>${s.staff_name}</strong></td>
+      <td><span class="badge ${badge}">${s.role}</span></td>
+      <td>${s.email}</td>
+      <td>
+        <button class="btn btn-danger btn-sm" onclick="deleteRecord('/api/staff/${s.staff_id}', load)">
+          <i class="fas fa-trash"></i>
+        </button>
+      </td>
+    </tr>`;
+  }
+
+  function load() { loadTable('/api/staff', 'staffTbody', renderRow); }
+
+  (async () => {
+    await requireAuth();
+    injectSidebar('Staff');
+    initTabs();
+    initSearch('searchInput', 'staffTbody');
+    load();
+
+    document.getElementById('staffForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const body = { staff_name: this.staff_name.value, email: this.email.value, role: this.role.value };
+      const res  = await fetch('/api/staff', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+      const data = await res.json();
+      if (data.ok) { toast('Staff added!', 'success'); this.reset(); load(); document.querySelector('[data-tab=tab-list]').click(); }
+      else toast(data.msg || 'Error', 'error');
+    });
+  })();
+</script>
+</body>
+</html>

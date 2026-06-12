@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customers — AutoCenter</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="app-container">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="main-content">
+    <div class="topbar">
+      <div><h1>Customers</h1><p style="color:var(--text-muted);font-size:13px;margin-top:2px">Manage customer records</p></div>
+      <div class="topbar-right"><div class="topbar-avatar js-user-initial">A</div></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tab-list"><i class="fas fa-list"></i> Customer List</button>
+      <button class="tab-btn" data-tab="tab-add"><i class="fas fa-plus"></i> Add Customer</button>
+    </div>
+
+    <!-- LIST TAB -->
+    <div class="tab-pane active" id="tab-list">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">All Customers</span>
+          <button class="btn btn-primary btn-sm" onclick="document.querySelector('[data-tab=tab-add]').click()">
+            <i class="fas fa-plus"></i> Add New
+          </button>
+        </div>
+        <div class="search-wrap">
+          <i class="fas fa-search"></i>
+          <input type="text" id="searchInput" placeholder="Search by name, mobile or email…">
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr>
+              <th>#</th><th>Name</th><th>Mobile</th><th>Email</th><th>Actions</th>
+            </tr></thead>
+            <tbody id="customerTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADD TAB -->
+    <div class="tab-pane" id="tab-add">
+      <div class="card" style="max-width:600px">
+        <div class="card-header"><span class="card-title">Add New Customer</span></div>
+        <form id="customerForm" novalidate>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Full Name</label>
+              <input type="text" name="cust_name" placeholder="John Doe" required>
+            </div>
+            <div class="form-group">
+              <label>Mobile Number</label>
+              <input type="tel" name="mobile_no" placeholder="9876543210" required>
+            </div>
+            <div class="form-group" style="grid-column:1/-1">
+              <label>Email Address</label>
+              <input type="email" name="email" placeholder="john@example.com" required>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Customer</button>
+            <button type="reset"  class="btn btn-outline">Clear</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+</div>
+<div id="toast-container"></div>
+<script src="shared.js"></script>
+<script>
+  function renderRow(c) {
+    return `<tr>
+      <td><span class="badge badge-blue">${c.cust_code}</span></td>
+      <td><strong>${c.cust_name}</strong></td>
+      <td>${c.mobile_no}</td>
+      <td>${c.email}</td>
+      <td>
+        <button class="btn btn-danger btn-sm" onclick="deleteRecord('/api/customers/${c.cust_code}', load)">
+          <i class="fas fa-trash"></i>
+        </button>
+      </td>
+    </tr>`;
+  }
+
+  function load() { loadTable('/api/customers', 'customerTbody', renderRow); }
+
+  (async () => {
+    await requireAuth();
+    injectSidebar('Customers');
+    initTabs();
+    initSearch('searchInput', 'customerTbody');
+    load();
+
+    document.getElementById('customerForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const body = { cust_name: this.cust_name.value, mobile_no: this.mobile_no.value, email: this.email.value };
+      const res  = await fetch('/api/customers', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+      const data = await res.json();
+      if (data.ok) { toast('Customer added!', 'success'); this.reset(); load(); document.querySelector('[data-tab=tab-list]').click(); }
+      else toast(data.msg || 'Error', 'error');
+    });
+  })();
+</script>
+</body>
+</html>
